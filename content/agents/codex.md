@@ -53,56 +53,69 @@ codex --version && codex
 
 分为两类：
 
-- `system env (setx/export)`：系统级环境变量，对所有应用生效；
-- `.env` 文件：Codex CLI 读取的环境变量文件，优先级低于系统环境变量。
+- **终端环境变量**：Codex CLI 启动时继承终端里的变量。PowerShell 的 `$env:` 和 Bash 的 `export` 用于当前终端；Windows 的 `setx`（不带 `/m`）把变量保存到当前用户的环境，供新开的终端读取。
+- **Codex 主目录的 `.env`**：以 [Codex CLI 0.172.0](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/arg0/src/lib.rs#L251-L284) 为例，CLI 先继承终端环境，再读取该文件。两处设置了同一个代理变量时，`.env` 中成功解析的值覆盖继承值；文件里没写的变量继续沿用终端值。例如，终端的 `HTTPS_PROXY` 用 `10809`，`.env` 里的同名变量用 `7890`，Codex 启动后的变量值就是 `7890`。
 
 ### 方式一：.env 文件（推荐）
 
-下面给你三套系统（Windows / macOS / Linux/WSL）统一写入 `~/.codex/.env` 的标准方式，保证行为一致。
+下面分别给出 Windows 和 macOS / Linux / WSL 的配置方式。代理端口以 `7890` 为例，请按实际端口修改。默认使用 `~/.codex/.env`；如果设置了有效的 `CODEX_HOME`，则使用该目录里的 `.env`。**已有文件时只改对应的代理行，其余配置原样保留。**
 
-```bash
-# Windows（PowerShell，推荐）
-# 创建目录
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex"
-# 写入 .env（覆盖），或者直接复制 4 行内容到文件中
-@"
+```powershell
+# Windows（PowerShell）
+$codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }
+New-Item -ItemType Directory -Force $codexHome | Out-Null
+$envFile = Join-Path $codexHome '.env'
+
+# 只在文件不存在时写入；已有文件则打开后手动更新对应行
+if (-not (Test-Path -LiteralPath $envFile)) {
+    @'
 HTTP_PROXY=http://127.0.0.1:7890
 HTTPS_PROXY=http://127.0.0.1:7890
 ALL_PROXY=http://127.0.0.1:7890
 NO_PROXY=localhost,127.0.0.1,192.168.0.0/16,10.0.0.0/8,::1
-"@ | Set-Content -Encoding UTF8 "$env:USERPROFILE\.codex\.env"
+'@ | Set-Content -LiteralPath $envFile -Encoding ascii
+}
+notepad $envFile
+```
 
-# macOS / Linux / WSL
-# 创建目录
-mkdir -p ~/.codex
-# 写入 .env（覆盖），或者直接复制 4 行内容到文件中
-cat > ~/.codex/.env << 'EOF'
+```bash
+# macOS / Linux / WSL（Bash）
+codex_home="${CODEX_HOME:-$HOME/.codex}"
+mkdir -p "$codex_home"
+
+# 只在文件不存在时写入；noclobber 防止覆盖现有文件
+if [ ! -e "$codex_home/.env" ]; then
+    (set -C; cat > "$codex_home/.env" <<'EOF'
 HTTP_PROXY=http://127.0.0.1:7890
 HTTPS_PROXY=http://127.0.0.1:7890
 ALL_PROXY=http://127.0.0.1:7890
 NO_PROXY=localhost,127.0.0.1,192.168.0.0/16,10.0.0.0/8,::1
 EOF
-
-# 验证（所有系统通用）
-cat ~/.codex/.env
+    )
+fi
+nano "$codex_home/.env"
 ```
+
+保存后重新启动 Codex CLI。`HTTPS_PROXY` 指定 HTTPS 请求使用的代理入口；本地代理入口使用 HTTP 时，地址仍写 `http://`。`NO_PROXY` 用于填写希望直连的地址，示例里的网段可按需调整。若从 WSL 使用 Windows 上的代理，先确认 WSL 能连到所填地址和端口。
 
 ### 方式二：环境变量
 
-设置用户级环境变量。
+下面分别给出 Windows 和 macOS / Linux / WSL 的配置方式。代理端口以 `7890` 为例，请换成代理软件实际监听的 HTTP 或混合端口。设置后，从相应终端启动 Codex CLI。
 
-假设本地代理端口是 `7890`：
+#### Windows（PowerShell）
 
-```bash
+用 `setx` 将四个代理变量保存到当前 Windows 用户的环境：
+
+```powershell
 setx HTTP_PROXY http://127.0.0.1:7890
 setx HTTPS_PROXY http://127.0.0.1:7890
 setx ALL_PROXY http://127.0.0.1:7890
 setx NO_PROXY "localhost,127.0.0.1,192.168.0.0/16,10.0.0.0/8,::1"
 ```
 
-设置完成后，需要重新打开终端或重启 Codex，使环境变量生效。
+运行后新开一个终端，再启动 Codex。若只想在当前 PowerShell 临时测试，把对应的值直接赋给 `$env:` 变量，例如 `$env:HTTPS_PROXY = "http://127.0.0.1:7890"`，然后在同一个终端启动 Codex。
 
-如果使用 PowerShell，也可以检查当前环境变量：
+在 PowerShell 里检查当前终端的四个值：
 
 ```powershell
 echo $env:HTTP_PROXY
@@ -111,16 +124,51 @@ echo $env:ALL_PROXY
 echo $env:NO_PROXY
 ```
 
-如果要取消代理变量，可以在系统环境变量设置中删除对应项目，或使用注册表/PowerShell 清理用户环境变量：
+#### macOS / Linux / WSL（Bash 或 Zsh）
+
+用 `export` 为当前终端及之后从这个终端启动的程序设置四个代理变量：
 
 ```bash
-# Windows（PowerShell）
-# 删除用户环境变量
+export HTTP_PROXY='http://127.0.0.1:7890'
+export HTTPS_PROXY='http://127.0.0.1:7890'
+export ALL_PROXY='http://127.0.0.1:7890'
+export NO_PROXY='localhost,127.0.0.1,192.168.0.0/16,10.0.0.0/8,::1'
+```
+
+如果希望新开的终端也自动加载这些设置，把上面四行加入对应 shell 的启动文件：Zsh 用 `~/.zshrc`；交互式非登录 Bash 用 `~/.bashrc`；若终端启动的是 Bash 登录 shell，则编辑它已读取的登录配置文件，例如 `~/.bash_profile`，或让登录配置加载 `~/.bashrc`。如果文件里已有对应的代理设置，只更新那几行。保存后新开终端，或在当前终端执行 `source ~/.zshrc`、`source ~/.bashrc` 等命令，加载刚编辑的文件。
+
+在 Bash 或 Zsh 里检查当前终端的四个值：
+
+```bash
+printf 'HTTP_PROXY=%s\nHTTPS_PROXY=%s\nALL_PROXY=%s\nNO_PROXY=%s\n' \
+  "$HTTP_PROXY" "$HTTPS_PROXY" "$ALL_PROXY" "$NO_PROXY"
+```
+
+如果在 WSL 里连接 Windows 上的代理，先确认 WSL 能连到填写的地址和端口。
+
+**排查端口冲突：**以上命令显示的是当前终端传给 Codex 的初始值。如果 Codex 主目录的 `.env` 里也设置了同名代理变量，Codex CLI 0.172.0 启动时会用文件里的值覆盖它。临时切换端口时，记得同时检查 `.env` 中对应的行。
+
+#### 取消代理环境变量
+
+**Windows：**如果之前用 `setx` 设置了这些值，可以在系统的「环境变量」窗口里删除对应的用户变量，或执行：
+
+```powershell
+# 删除用户环境变量，只执行你要清理的项
 reg delete HKCU\Environment /v HTTP_PROXY /f
 reg delete HKCU\Environment /v HTTPS_PROXY /f
 reg delete HKCU\Environment /v ALL_PROXY /f
 reg delete HKCU\Environment /v NO_PROXY /f
 ```
+
+删除后重新打开终端。若只想清除当前 PowerShell 会话里的设置，可以执行 `Remove-Item Env:HTTP_PROXY, Env:HTTPS_PROXY, Env:ALL_PROXY, Env:NO_PROXY -ErrorAction SilentlyContinue`。
+
+**macOS / Linux / WSL：**在当前 Bash 或 Zsh 中执行：
+
+```bash
+unset HTTP_PROXY HTTPS_PROXY ALL_PROXY NO_PROXY
+```
+
+如果之前把 `export` 写进了 shell 启动文件，也把文件中的对应行删掉，再重新打开终端。若 Codex 主目录的 `.env` 里还有这些键，按需删除对应行，再重新启动 Codex。
 
 ## 全局指令
 
