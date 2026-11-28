@@ -22,8 +22,9 @@ publish_ready: true
 /plugins
 
 # Matt Pocock Skills：按需追问、写规格、拆工作项和交接；适合保留现有开发习惯并组合小模块。
-# 终端：选中所需 Skills，至少包含 setup-matt-pocock-skills；之后在每个项目运行一次初始化。
-npx skills@latest add mattpocock/skills -g -a codex
+# 终端：添加 Matt Pocock 的插件市场，再安装 Codex 插件。
+codex plugin marketplace add mattpocock/skills
+codex plugin add mattpocock-skills@mattpocock
 
 # ECC：整合计划评审、测试、代码审查及上下文工具；适合希望一套工程工具协同工作的团队。
 # 终端：注册官方仓库为市场并安装插件；新 Hook 的执行信任需在 Codex 中核对。
@@ -44,8 +45,8 @@ cd ~/gstack && ./setup --host codex
 /plugin install superpowers@claude-plugins-official
 
 # Matt Pocock Skills：按需追问、写规格、拆工作项和交接；适合保留现有开发习惯并组合小模块。
-# Claude Code 对话：官方市场已提供插件；之后在每个项目运行一次初始化。
-/plugin install mattpocock-skills
+# 终端：从 Claude Code 官方市场安装。
+claude plugin install mattpocock-skills@claude-plugins-official
 
 # ECC：整合计划评审、测试、代码审查及上下文工具；适合希望一套工程工具协同工作的团队。
 # Claude Code 对话：注册官方仓库市场并安装插件。
@@ -165,9 +166,22 @@ $CODEX_HOME/
 
 它适合已经有开发习惯、不希望另加一整套强制流程的使用者。规划文档可以存到本地，也可以与工作项跟踪系统配合；具体位置由每个项目初始化时确定。
 
-### 2.1 推荐安装：通过 Skills CLI 全局安装到 Codex
+### 2.1 在 Codex 或 Claude Code 中安装
 
-上游给 Codex 的当前安装方式是 `npx skills@latest add mattpocock/skills`。本文增加 `-g -a codex`，明确选择用户级范围与 Codex；不把尚在路线图中的 Codex 原生插件写成已可用功能。[上游安装说明][mp-readme]。
+在系统终端选择当前 Agent 对应的一组命令。Codex 先添加上游市场，再从该市场安装插件：
+
+```bash
+codex plugin marketplace add mattpocock/skills
+codex plugin add mattpocock-skills@mattpocock
+```
+
+Claude Code 从官方市场安装：
+
+```bash
+claude plugin install mattpocock-skills@claude-plugins-official
+```
+
+同一 Agent 在插件和 skills.sh 之间选一种，以免重复加载同名 Skill。若要逐个选择 Skill 或维护可编辑的副本，可用下面的 Skills CLI 安装方式。[上游安装说明][mp-readme]
 
 需要 Node.js / npm 提供 `npx`，以及可正常访问仓库的 Git 环境。在系统终端执行：
 
@@ -185,7 +199,7 @@ npx skills@latest add mattpocock/skills -g -a codex --skill '*'
 
 **不要用 `--all` 替代 `--skill '*'`**：当前 Skills CLI 的 `--all` 含义是向所有 Agent 安装全部 Skills。重装或更新同名 Skill 可能替换其目录内容，修改过 Skill 正文的使用者应先备份对应目录。[CLI 选项与安装方式][skills-cli]、[安装源码][skills-installer]。
 
-### 2.2 两种安装方式的全局路径不同
+### 2.2 使用 Skills CLI 时的 Symlink 与 Copy 路径
 
 当前 Skills CLI 源码把 Codex 视为使用 `.agents/skills` 的通用目录客户端。**全局 Symlink 路径会直接保留规范副本，不再额外为 Codex 建一个同内容链接**。因此，不能仅看 README 的 Agent 路径表就断言每次一定新增 `~/.codex/skills/<name>`。[安装源码][skills-installer]、[Agent 目录判定][skills-agents]。
 
@@ -230,11 +244,11 @@ npx skills@latest add mattpocock/skills -g -a codex --skill '*'
 
 ### 2.3 每个项目需要执行一次初始化
 
-全局安装后，在目标项目的 Codex 会话中显式调用：
+在要使用这套工程 Skills 的项目中打开 Agent 会话，调用 `setup-matt-pocock-skills`。例如，一个用本地文件跟踪工作的项目可以这样提问：
 
 > $setup-matt-pocock-skills 为当前项目完成初始化。本项目先使用本地 Markdown 跟踪工作，不创建远程 Issue。保留已有规范，先展示准备修改的文件和内容，再让我确认。
 
-上游默认会根据 Git 远端建议 GitHub 或 GitLab；上面的“本地 Markdown”是这个示例主动选择的工作方式，不是项目原有默认值。[初始化 Skill][mp-setup]。
+初始化会根据 Git 远端建议跟踪方式。选 GitHub 或 GitLab 时，后续在对应项目的 Issues 中查找规格和工作项。选本地 Markdown 时，后续在项目中查看任务文件。[上游初始化教程][mp-tutorial]
 
 初始化会写入以下**项目级**约定：
 
@@ -249,17 +263,16 @@ npx skills@latest add mattpocock/skills -g -a codex --skill '*'
 
 上游的文件选择顺序是：**已有 `CLAUDE.md` 时先修改它，否则修改已有的 `AGENTS.md`；两者都没有则询问创建哪一个**。它会更新自己的区块，不应覆盖外围的用户内容。对 Codex 项目，需要确认相关规则确实能通过 Codex 的指令文件读取到；不能假定初始化一定修改了 `AGENTS.md`。[初始化文件选择规则][mp-setup]。
 
-使用相应 Skills 后，项目还可能增加以下工作文档。它们与初始化约定文件分开管理，不是 setup 一次性填满的模板包。
+**创建规格和任务时**，只有选择本地 Markdown 跟踪的项目才使用 `.scratch/`。例如，为搜索功能写好规格，再拆出第一项实施任务后，会得到以下文件。[本地任务目录约定][mp-local]
 
 ```text
-<project>/
-├── CONTEXT.md                                    # 单领域布局下的领域知识
-├── docs/adr/                                     # 架构决策记录
-├── .scratch/<feature>/                           # 选择本地 Markdown 跟踪时的工作项
-└── CONTEXT-MAP.md                                # 选择多领域布局时使用，不要求所有项目都有
+.scratch/search/
+├── spec.md
+└── issues/
+    └── 01-index-notes.md
 ```
 
-大多数项目可采用一个 `CONTEXT.md` 加 `docs/adr/`；只有真实存在多包、多领域结构时才考虑多个上下文文件。规格、工作项和交接文档的最终路径还要遵循当前项目的配置与对应 Skill 说明。
+**积累领域知识时**，单领域项目在根目录的 `GLOSSARY.md` 中记录术语，在 `docs/adr/` 中保存架构决策。选择多领域布局的项目使用根目录的 `GLOSSARY-MAP.md` 指向各领域自己的 `GLOSSARY.md`。初始化时写入 `docs/agents/domain.md` 的是这套布局约定；术语和决策在项目有相应内容时再写。[上游初始化教程][mp-tutorial]
 
 ### 2.4 按阶段调用，不必一次运行全部 Skills
 
@@ -267,9 +280,9 @@ npx skills@latest add mattpocock/skills -g -a codex --skill '*'
 
 一个适合已有项目的入口是：
 
-> $grill-with-docs 围绕这次功能变更，先读取现有实现与 docs/agents 中的约定，区分已确定事实、待选方案和必须向我确认的问题。把确认后的决策记录到项目文档，暂不实施。
+> $grill-with-docs 这次要给笔记加搜索。先读现有实现，再按 docs/agents/domain.md 找到已有术语和架构决策。和我确认搜索范围及验收条件，把新确认的术语和需要长期保留的决策写到相应文档，暂不实施。
 
-可在终端检查当前用户安装的 Skills：
+如果通过 Skills CLI 安装，可在终端检查当前用户安装的 Skills：
 
 ```bash
 npx skills@latest ls -g -a codex
@@ -507,8 +520,10 @@ Codex 生成版使用 `gstack-` 前缀。第一次可以只评审已有方案：
 [gs-readme]: https://github.com/garrytan/gstack/blob/main/README.md
 [gs-setup]: https://github.com/garrytan/gstack/blob/main/setup
 [mp]: https://github.com/mattpocock/skills
-[mp-readme]: https://github.com/mattpocock/skills/blob/main/README.md
-[mp-setup]: https://github.com/mattpocock/skills/blob/main/skills/engineering/setup-matt-pocock-skills/SKILL.md
+[mp-readme]: https://github.com/mattpocock/skills/blob/bbadaa631c37af594e5a05c9cefacd9956136b18/README.md
+[mp-setup]: https://github.com/mattpocock/skills/blob/bbadaa631c37af594e5a05c9cefacd9956136b18/skills/engineering/setup-matt-pocock-skills/SKILL.md
+[mp-tutorial]: https://github.com/mattpocock/skills/blob/bbadaa631c37af594e5a05c9cefacd9956136b18/docs/engineering/setup-matt-pocock-skills.md
+[mp-local]: https://github.com/mattpocock/skills/blob/bbadaa631c37af594e5a05c9cefacd9956136b18/skills/engineering/setup-matt-pocock-skills/issue-tracker-local.md
 [skills-agents]: https://github.com/vercel-labs/skills/blob/7407f3893ad4dceab546ac002c3ef806e4000c73/src/agents.ts
 [skills-cli]: https://github.com/vercel-labs/skills/blob/main/README.md
 [skills-installer]: https://github.com/vercel-labs/skills/blob/7407f3893ad4dceab546ac002c3ef806e4000c73/src/installer.ts
