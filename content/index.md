@@ -18,8 +18,6 @@ visibility: public
 
 ## 学习与资源
 
-[浏览资源目录](./resources/index.md)
-
 - [Agent 学习资料](./resources/agent-learning.md) · 入门教程、实战视频和工作原理。
 - [LLM 参数汇总](./resources/model-parameters.md) · 模型规格与价格。
 - [LLM 评测排行榜](./resources/model-benchmarks.md) · 基准测试和模型排名。
