@@ -7,6 +7,8 @@ Agent 使用笔记，记录环境配置、工具选型、工作流设计和常�
 
 ## 维护笔记
 
+根目录的 [AGENTS.md](./AGENTS.md) 指导 Agent 维护本知识库。供读者复制的指令保存在[共享 AGENTS.md 模板](./content/agents/prompt/AGENTS.md)，模板的修改缘由见[指令演进记录](./content/agents/prompt/Global-Agent-Instructions-revolution.md)。
+
 公开笔记和随文附件放在 `content/` 的对应主题目录。新增文章时填写 `title`，并在同一主题的 `index.md` 添加相对链接。脚本、指令原文和流程图直接链接到文件。十个主题入口集中在[读者首页](./content/index.md)。
 
 可以用[种子模板](./Templates/种子.md)记录待验证的想法，用[经验条目模板](./Templates/经验条目.md)整理已验证的方法。草稿留在 `Drafts/`；准备分享的经验条目使用 `type: garden-note`、`maturity: evergreen`、`visibility: public` 和 `publish_ready: true`，在知识花园视图中复核后移入相应主题。
