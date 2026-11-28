@@ -11,8 +11,6 @@ visibility: public
 
 ## 安装与使用
 
-[浏览环境目录](./environment/index.md)
-
 - [开发工具与语言环境](./environment/development/index.md) · Git、Node.js、UV 和 Miniforge。
 - [系统与运行环境](./environment/systems/index.md) · Linux、WSL、虚拟机和远程连接。
 - [智能体](./agents/index.md) · Claude Code 和 Codex 的安装、启动脚本与全局指令。

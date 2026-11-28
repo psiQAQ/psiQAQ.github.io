@@ -105,8 +105,6 @@ dism.exe /Online /Enable-Feature /All /FeatureName:Microsoft-Hyper-V
 4. 配置网络
    - 一般先选 `Default Switch`
 
-   <span id="hyper-v-安装截图"></span>
-
    ![虚拟机网络适配器与默认交换机](assets/screenshot/Hyper-V-internet-config.png)
 
 5. 连接虚拟硬盘

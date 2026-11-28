@@ -32,7 +32,7 @@ python website/preview.py
 
 文章侧栏从 `content/index.md` 的 `topic-nav-start` 和 `topic-nav-end` 标记之间读取主题。用二级标题分组，每个无序列表项的第一个链接就是主题入口，可以指向页面或章节。增删或调整主题时只改这份列表。普通段落中的链接只出现在首页。手机点「主题导航」打开同一份列表，「按文件夹浏览」可展开原有文件树。
 
-主题需要展示子分类时，在对应目录页正文加入 `<span id="topic-nav-sections" hidden></span>`。构建会按正文二级标题的顺序生成缩进链接，使用 Quartz 实际生成的锚点。三级标题可用于安装截图等附属内容。环境目录的旧书签通过旧入口页中带 `data-topic-bookmark` 的锚点跳转到紧随其后的普通链接。
+主题需要展示子分类时，在对应目录页正文加入 `<span id="topic-nav-sections" hidden></span>`。构建会按正文二级标题的顺序生成缩进链接，使用 Quartz 实际生成的锚点。三级标题可用于安装截图等附属内容。
 
 GFM、代码高亮、双链、标题与块引用、笔记与 PDF 嵌入、Callout、公式、Mermaid、脚注、标签和别名由 Quartz 处理。模板的 Garden Base 保留在 Obsidian。当前公开源未使用 Canvas、Dataview 或 Excalidraw。若未来要分享动态查询、画布或绘图，先导出为公开 Markdown 或图片，再链接该静态版本。网站无需启动 Obsidian。
 
