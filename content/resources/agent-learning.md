@@ -6,6 +6,8 @@ visibility: public
 
 # Agent 学习资料
 
+<span id="topic-nav-sections" hidden></span>
+
 ## Agent 入门与实践
 
 - [Claude Code 入门学习指南](https://coding.stormzhang.ai/claude-code/)

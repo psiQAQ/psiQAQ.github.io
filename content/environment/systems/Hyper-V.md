@@ -104,6 +104,11 @@ dism.exe /Online /Enable-Feature /All /FeatureName:Microsoft-Hyper-V
    - 启动内存可以先用默认的 `4096 MB`
 4. 配置网络
    - 一般先选 `Default Switch`
+
+   <span id="hyper-v-安装截图"></span>
+
+   ![虚拟机网络适配器与默认交换机](assets/screenshot/Hyper-V-internet-config.png)
+
 5. 连接虚拟硬盘
    - 选择创建新的虚拟硬盘
    - 大小可以先给 `40 GB` 作为起点
@@ -163,6 +168,8 @@ Windows 11 对安全启动和 TPM 有要求。你如果用的是第二代虚拟�
 
 - 断网安装：需要宿主主机先断网，可以跳过安装过程中的自动更新，后面再通过命令跳过微软账户登录，优点是更稳，变量更少
 - 联网安装：不需要宿主主机断网，但安装过程中可能自动更新，后续更容易因为版本变化导致本地账户创建方式失效
+
+![Windows 安装时检查更新](assets/screenshot/Hyper-V-upgrade.png)
 
 如果你后面发现联网安装失败，或者本地账户相关命令不生效，可以优先考虑让宿主主机先断网，走断网安装，等系统进入桌面后再联网。
 

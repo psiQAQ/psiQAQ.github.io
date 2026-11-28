@@ -6,7 +6,7 @@ import sys
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 
 class TopicList(HTMLParser):
@@ -20,6 +20,7 @@ class TopicList(HTMLParser):
         self.starts = self.ends = self.depth = 0
         self.first_link = self.reading_link = False
         self.groups = []
+        self.children = {}
         self.feed(html)
         self.close()
         if (self.starts, self.ends) != (1, 1) or not self.groups or any(not links for _, links in self.groups):
@@ -41,9 +42,9 @@ class TopicList(HTMLParser):
             self.groups.append((a["data-heading"], []))
         elif tag in ("ul", "ol"):
             self.depth += 1
-        elif tag == "li" and self.depth == 1:
+        elif tag == "li" and (self.depth == 1 or self.sidebar and self.depth == 2):
             self.first_link = True
-        elif tag == "a" and self.first_link and self.depth == 1:
+        elif tag == "a" and self.first_link:
             if not self.groups:
                 raise ValueError("Place a group heading before the first topic list")
             url = urlsplit(urljoin(self.home_url, a["href"]))
@@ -66,7 +67,11 @@ class TopicList(HTMLParser):
             label = "".join(self.label).strip()
             if not label:
                 raise ValueError("Empty topic link")
-            self.groups[-1][1].append((label, self.href))
+            if self.depth == 2:
+                parent = self.groups[-1][1][-1][1]
+                self.children.setdefault(parent, []).append((label, self.href))
+            else:
+                self.groups[-1][1].append((label, self.href))
             self.reading_link = False
         elif tag == "li" and self.depth == 1 and self.first_link:
             raise ValueError("Each topic list item needs a link")
@@ -77,12 +82,56 @@ class TopicList(HTMLParser):
             self.ends += 1
 
 
+class ArticleSections(HTMLParser):
+    """Collect Quartz heading IDs and labels only from the note's article."""
+
+    def __init__(self, html):
+        super().__init__()
+        self.article = self.enabled = False
+        self.headings = []
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "article":
+            self.article = True
+        elif self.article and a.get("id") == "topic-nav-sections":
+            self.enabled = True
+        elif self.article and tag == "h2" and a.get("data-heading") and a.get("id"):
+            self.headings.append((a["data-heading"], a["id"]))
+
+    def handle_endtag(self, tag):
+        if tag == "article":
+            self.article = False
+
+
+def section_links(site, base, href):
+    url = urlsplit(href)
+    if url.fragment:
+        return []
+    rel = unquote(url.path[len(urlsplit(base).path):])
+    page = site / ((rel + "index" if not rel or rel.endswith("/") else rel) + ".html")
+    sections = ArticleSections(page.read_text("utf8"))
+    if sections.enabled and not sections.headings:
+        raise ValueError(f"{page}: marked topic has no article sections")
+    return [(name, href + "#" + quote(anchor)) for name, anchor in sections.headings] if sections.enabled else []
+
+
+def render_topic(site, base, label, href):
+    links = section_links(site, base, href)
+    children = ""
+    if links:
+        items = "".join(f'<li><a href="{escape(url)}">{escape(name)}</a></li>' for name, url in links)
+        children = f'<ul class="topic-sections">{items}</ul>'
+    return f'<li><a href="{escape(href)}">{escape(label)}</a>{children}</li>'
+
+
 def build_navigation(site, base):
     groups = TopicList((site / "index.html").read_text("utf8"), base).groups
     contents = []
     for heading, links in groups:
         title = escape(heading)
-        items = "".join(f'<li><a href="{escape(href)}">{escape(label)}</a></li>' for label, href in links)
+        items = "".join(render_topic(site, base, label, href) for label, href in links)
         contents.append(f'<h3 data-heading="{title}">{title}</h3><ul>{items}</ul>')
     nav = '<nav class="topic-nav" aria-label="主题导航">' + "".join(contents) + '</nav>'
     summary = '<details class="file-browser"><summary>按文件夹浏览</summary>'

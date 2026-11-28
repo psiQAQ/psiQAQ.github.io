@@ -5,6 +5,8 @@ visibility: public
 
 # 工具与扩展
 
+<span id="topic-nav-sections" hidden></span>
+
 ## Skills 与科研工作流
 
 - [Skills：智能体能力扩展](./skills/skills.md)
@@ -26,7 +28,9 @@ visibility: public
 - [claude-tap：Agent 会话拆解与可视化](./tools/claude-tap.md)
 - [Claude Code 会话状态栏工具](./tools/statusline.md)
 
-## 代码读取与生成
+<span id="代码读取与生成"></span>
+
+## 代码读取与可视化
 
 - [graphify：代码库知识图谱](./tools/graphify.md)
 - [ponytail：防止过度设计插件](./tools/ponytail.md)

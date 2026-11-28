@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
 sys.dont_write_bytecode = True
-from topic_navigation import TopicList
+from topic_navigation import TopicList, section_links
 
 cache = Path(__file__).resolve().parent / ".build"
 fixture = "--fixture" in sys.argv
@@ -80,10 +80,13 @@ class Page(HTMLParser):
         if tag=="article": self.article=False
 
 expected_topics = TopicList((site/"index.html").read_text("utf8"), base).groups
+expected_sections = {href: sections for _, links in expected_topics for _, href in links
+                     if (sections := section_links(site, base, href))}
 pages = {}
 for file in main_files:
     html = (site/file).read_text("utf8")
-    assert TopicList(html, base, sidebar=True).groups == expected_topics, file
+    sidebar = TopicList(html, base, sidebar=True)
+    assert sidebar.groups == expected_topics and sidebar.children == expected_sections, file
     assert '</nav><details class="file-browser"><summary>按文件夹浏览</summary><ul class="explorer-ul ' in html, file
     pages[file] = Page(html)
 def route(file):
