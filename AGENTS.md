@@ -122,6 +122,20 @@
 
 ## 更新知识库
 
-- 更新 Agent 指令类笔记时，跨平台通用规则写入共享模板，平台特有的安装、配置和使用步骤写入对应指南。影响后续维护的取舍及其原因写入指令演进记录。
+- 公开笔记和随文附件放在 `content/` 对应的主题目录。为新文章填写 `title`，在所属主题的 `index.md` 中添加相对链接。首页和侧栏的主题入口统一在[读者首页](./content/index.md)维护。脚本、指令原文和流程图直接链接到文件，附件发布条件见[部署手册](./website/README.md)。
+- 用[种子模板](./Templates/种子.md)记录待验证的想法，用[经验条目模板](./Templates/经验条目.md)整理已验证的方法。草稿留在 `Drafts/`。经验条目准备分享时，填写 `type: garden-note`、`maturity: evergreen`、`visibility: public` 和 `publish_ready: true`，在[知识花园视图](./Views/Garden.base)复核后移入相应主题目录。整理时将本机参考稿留在原处。
+- 本文件指导 Agent 维护本知识库。供读者复制的跨平台通用规则写入[共享指令模板](./content/agents/prompt/AGENTS.md)，平台特有的安装、配置和使用步骤写入对应指南。影响后续维护的取舍及其原因写入[指令演进记录](./content/agents/prompt/Global-Agent-Instructions-revolution.md)。
 - 移动或重命名公开笔记时，更新主题索引和引用该笔记的链接，检查随文附件能否打开。笔记已有发布地址时，验证旧地址仍能到达新位置。
 - 引用历史验证结果时，注明原验证日期和适用范围。本次重新验证的部分另行记录实际结果。
+
+### 检验本库
+
+在库根目录使用 Node.js 20 或更新版本运行离线体检：
+
+```sh
+node ./checks/kb-check.cjs --library . --checks all
+```
+
+命令输出 JSON，报告保存在 `.log/`。逐项查看 `checks[].status`、`coverage` 和 `diagnostics`。状态为 `partial` 表示只完成了部分检查，`coverage.unknown` 给出仍需核对的数量。若诊断指出链接解析缺少 Vault 上下文，可加 `--vault-root <path>` 并指定本机 Vault 根目录复核。
+
+用 `--list` 查看可用检查，用 `--checks workflow` 检查拟分享条目的可见性和私有引用。预期结果可对照[知识花园检查示例](./Examples/Checks.md)。
