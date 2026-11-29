@@ -327,6 +327,15 @@ GPT-6 Astra 阶段重新审查了主动推进、用户指令优先级、Skill �
 - **编码。** 明确以可读性选择写法，避免为减少行数使用晦涩命名、过度紧凑的表达式或难以审查的单行写法。 [OpenAI Coding style](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra#gpt-6.2-astra-code-changes)
 - **同步与验证。** 共享模板的改动分两次提交（`f444c1b`、`4f55b17`），本机 Codex 全局指令的六条同步内容已逐条比对。本地构建、静态校验和 GitHub Pages 部署通过，公开模板页面的正文与仓库源码一致。模型输出效果尚未做 A/B 验证。 [模板部署记录](https://github.com/psiQAQ/psiQAQ.github.io/actions/runs/46027985644)
 
+### 2026-11-29：对齐 GPT-6.2 的任务完成、编码和前端设计指南
+
+逐条比对 OpenAI 指南与共享 [AGENTS.md](./AGENTS.md)，将已确认的取舍融入原有条款。
+
+- **任务完成。** 明确预期结果和需要用户决定的事项。在授权范围内继续实施和验证，交付时说明为推进任务而自行作出的所有假设和决定，包括常规实现取舍。 [OpenAI Task completion](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra#gpt-6.2-astra-initiative-and-follow-through)
+- **编码与测试。** 明确复用正确的现有实现并保留调用行为，写明压缩排版、密集判断和额外间接层可能增加审查或理解成本。在用户要求、仓库要求或现有测试会漏掉特定回归时，补充相应测试。 [OpenAI Coding style](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra#gpt-6.2-astra-code-changes)
+- **前端设计。** 明确视觉、排版和字体要求。ImageGen 和图像搜索仍是写实素材的可选来源。界面文字须有实际用途或明确需求，移除冗余元素。采用参考图来明确目标效果时，渲染实际产物并对照修正。 [OpenAI Frontend design](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra#gpt-6.2-astra-visual-work-and-frontend-design)
+- **同步与验证。** 本机 Codex 全局指令已同步，读回后与共享模板逐条一致。本地 Quartz 构建及站点校验通过，生成的模板下载与源码逐字节一致，两个旧地址仍指向现行页面。
+
 ## 演进节点
 
 | 日期 | 节点 | 主要变化 |
@@ -346,6 +355,7 @@ GPT-6 Astra 阶段重新审查了主动推进、用户指令优先级、Skill �
 | 2026-11-07 | 阶段提交、任务完成与本机资源偏好 | 增加阶段提交、编号后续操作、失败阻塞处理、仓库外实例许可及存储确认；明确清理范围、产物仅留最新版、备份申请与及时清理，以及哈希校验的启用条件 |
 | 2026-11-19 | 融合 GPT-6.2 提示词建议 | 经逐项确认更新表达、执行与授权衔接、编码、交付和前端规则，并同步两份文档的站点内容基线 |
 | 2026-11-27 | 对齐 GPT-6.2 写作指南 | 明确主动语态、首次提及对象时交代背景和最终答复独立可读，细化对外写作、编辑与代码可读性，并同步本机全局指令 |
+| 2026-11-29 | 对齐 GPT-6.2 的任务完成、编码和前端设计指南 | 明确自主假设与决定的披露范围、新增测试的三个例外，以及界面文字和参考图对照要求 |
 
 ## 后续维护记录格式
 
